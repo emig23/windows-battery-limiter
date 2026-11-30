@@ -13,6 +13,22 @@ if (command is "help" or "-h" or "--help")
     return 0;
 }
 
+if (command == "probe")
+{
+    if (!OperatingSystem.IsWindows())
+    {
+        Console.Error.WriteLine("This tool only works on Windows.");
+        return 1;
+    }
+    bool detailed = args.Length > 1 && args[1] == "--detailed";
+    if (args.Length > 2 || (args.Length == 2 && !detailed))
+    {
+        Console.Error.WriteLine("Usage: battery-limiter probe [--detailed]");
+        return 1;
+    }
+    return WindowsBatteryLimiter.Cli.ProbeCommand.Run(detailed);
+}
+
 if (command != "diag")
 {
     Console.Error.WriteLine($"Unknown command: {args[0]}");
@@ -113,6 +129,7 @@ static void PrintHelp()
         Usage:
           battery-limiter diag                    Show a one-time battery report
           battery-limiter diag --watch [seconds]  Refresh the report (default 5 s)
+          battery-limiter probe [--detailed]      Check if a Razer laptop supports a charge limit
           battery-limiter help                    Show this help
         """);
 }
